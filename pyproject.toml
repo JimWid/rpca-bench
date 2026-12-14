@@ -1,0 +1,15 @@
+[project]
+name = "linear_algebra"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "opencv-python",
+    "numpy",
+    "pandas",
+    "streamlit",
+    "matplotlib",
+    "scikit-learn",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

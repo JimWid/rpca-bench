@@ -1,4 +1,5 @@
 import cv2
+import time
 import os
 import glob
 import numpy as np
@@ -32,3 +33,39 @@ def plotting_frame(video, L, S, frame=70):
     ax[1].imshow(L[frame], cmap="gray", vmin=0, vmax=1); ax[1].set_title(f"L (low-rank)")
     ax[2].imshow(np.abs(S[frame]), cmap="gray"); ax[2].set_title(f"|S| (sparse)")
     plt.show()
+
+def benchmark_algorithm(algorithm_class, X, runs=5, **kwargs):
+
+    times = []
+    final_ranks = []
+    errors = []
+
+    for _ in range(runs):
+
+        model = algorithm_class(X, verbose=False, **kwargs)
+
+        start = time.perf_counter()
+
+        L, S, rank = model.fit()
+
+        elapsed = time.perf_counter() - start
+
+        times.append(elapsed)
+        final_ranks.append(rank)
+
+        M = X.reshape(X.shape[0], -1).T # [h * w, t]
+
+        error = (
+            np.linalg.norm(M - L - S, 'fro')
+            / np.linalg.norm(M, 'fro')
+        )
+
+        errors.append(error)
+
+    print(f"model: {algorithm_class.__name__}")
+    print(f"median_time: {np.median(times):.4f} seconds")
+    print(f"mean_time: {np.mean(times):.4f} seconds")
+    print(f"std_time: {np.std(times):.4f} seconds")
+    print(f"median_rank: {np.median(final_ranks)}")
+    print(f"median_error: {np.median(errors):.4f}")
+    print(f"all_times: {times}\n")

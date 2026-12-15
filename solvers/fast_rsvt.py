@@ -95,11 +95,12 @@ class Fast_RSVT:
             error = self.frobenius_norm(M - L - S) / self.frobenius_norm(M)
 
             # Store history
-            self.history.append((error, rank, current_rank, mu))
+            self.history.append(
+                {"epoch": epoch, "error": error, "rank": rank, "current_rank": current_rank, "mu": mu}
+            )
 
             if self.verbose and (epoch % 10 == 0 or error < self.tol or epoch == self.n_epochs - 1):
                 print(f"Epoch {epoch+1} => Error: {error:.2e} | Rank: {rank} | mu: {mu:.4f}")
-
 
             if error < self.tol:
                 break

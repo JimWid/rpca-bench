@@ -48,6 +48,7 @@ class RPCA:
         else:
             # mu from Robust PCA? by Candes et al.
             mu = np.prod(M.shape) / (4 * np.linalg.norm(M.flatten(), ord=1))
+            # mu = 1.25 / self.frobenius_norm(M)
 
         S = np.zeros_like(M)
         Y = np.zeros_like(M)
@@ -70,7 +71,9 @@ class RPCA:
             error = self.frobenius_norm(M - L - S) / self.frobenius_norm(M)
 
             # Store history
-            self.history.append((error, rank, mu))
+            self.history.append(
+                {"epoch": epoch, "error": error, "rank": rank, "mu": mu}
+            )
 
             if self.verbose and (epoch % 10 == 0 or error < self.tol or epoch == self.n_epochs - 1):
                 print(f"Epoch {epoch+1} => Error: {error:.2e} | Rank: {rank}")
